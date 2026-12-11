@@ -1,16 +1,43 @@
+using Swashbuckle.AspNetCore.Annotations;
+using System.ComponentModel;
+
 namespace TFMS_software_api.DTOs;
 
 // ── Request ───────────────────────────────────────────────────
 public class PartnerPayoutReportRequest
 {
-    public int? Month      { get; set; }   // 1..12
-    public int? Year       { get; set; }   // e.g. 2026
-    public int? PartnerId  { get; set; }   // filter by partner
-    public int? PageNumber { get; set; }
-    public int? PageSize   { get; set; }
+    [SwaggerParameter("Month filter (1-12)", Required = false)]
+    public int?  Month            { get; set; }   // 1..12
+    
+    [SwaggerParameter("Year filter (e.g., 2026)", Required = false)]
+    public int?  Year             { get; set; }   // e.g. 2026
+    
+    [SwaggerParameter("Filter by specific Partner ID", Required = false)]
+    public int?  PartnerId        { get; set; }   // filter by partner
+    
+    [SwaggerParameter("Page number for pagination", Required = false)]
+    public int?  PageNumber       { get; set; }
+    
+    [SwaggerParameter("Page size for pagination", Required = false)]
+    public int?  PageSize         { get; set; }
+    
+    [SwaggerParameter("Include opening balances in calculations (default: true)", Required = false)]
+    public bool? IncludeBalances  { get; set; }   // true = include opening balances, false = exclude
 
-    public int ResolvedPageNumber => PageNumber is > 0 ? PageNumber.Value : 1;
-    public int ResolvedPageSize   => PageSize   is > 0 ? PageSize.Value   : 1000;
+    [SwaggerSchema(ReadOnly = true)]
+    [Browsable(false)]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public int  ResolvedPageNumber     => PageNumber is > 0 ? PageNumber.Value : 1;
+    
+    [SwaggerSchema(ReadOnly = true)]
+    [Browsable(false)]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public int  ResolvedPageSize       => PageSize   is > 0 ? PageSize.Value   : 1000;
+    
+    [SwaggerSchema(ReadOnly = true)]
+    [Browsable(false)]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool ResolvedIncludeBalances => IncludeBalances ?? true;  // default: true
 }
 
 // ── Per Partner Row ───────────────────────────────────────────

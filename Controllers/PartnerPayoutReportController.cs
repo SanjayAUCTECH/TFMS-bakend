@@ -23,7 +23,7 @@ public class PartnerPayoutReportController : ControllerBase
     /// <summary>
     /// GET api/PartnerPayoutReport
     /// Partner payout report with closing balance, payout generated, paid amount, balance.
-    /// Filters: month, year, partnerId, pageNumber, pageSize
+    /// Filters: month, year, partnerId, includeBalances, pageNumber, pageSize
     /// </summary>
     [HttpGet]
     public async Task<IActionResult> GetPartnerPayoutReport([FromQuery] PartnerPayoutReportRequest request)
@@ -37,11 +37,12 @@ public class PartnerPayoutReportController : ControllerBase
             CommandTimeout = 60
         };
 
-        cmd.Parameters.AddWithValue("@Month",      (object?)request.Month     ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("@Year",       (object?)request.Year      ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("@PartnerId",  (object?)request.PartnerId ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("@PageNumber", request.ResolvedPageNumber);
-        cmd.Parameters.AddWithValue("@PageSize",   request.ResolvedPageSize);
+        cmd.Parameters.AddWithValue("@Month",           (object?)request.Month     ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@Year",            (object?)request.Year      ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@PartnerId",       (object?)request.PartnerId ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@PageNumber",      request.ResolvedPageNumber);
+        cmd.Parameters.AddWithValue("@PageSize",        request.ResolvedPageSize);
+        cmd.Parameters.AddWithValue("@IncludeBalances", request.ResolvedIncludeBalances);
 
         var totalParam = new SqlParameter("@TotalRecords", SqlDbType.Int)
             { Direction = ParameterDirection.Output };
