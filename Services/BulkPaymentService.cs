@@ -723,14 +723,19 @@ public class BulkPaymentService : IBulkPaymentService
 
         status = status.Trim();
 
-        // Map various status values to standard ones
-        if (status.Contains("Partial", StringComparison.OrdinalIgnoreCase))
-            return "Partial";
-        if (status.Contains("Advanced", StringComparison.OrdinalIgnoreCase))
-            return "Advanced";
-        if (status.Contains("Pending", StringComparison.OrdinalIgnoreCase))
-            return "Pending";
+        // Return payload status as-is if it matches any valid CRI status
+        var validStatuses = new[]
+        {
+            "Paid", "Pending", "Advanced", "AdvancedPartial", "PaidPartial"
+        };
 
+        foreach (var valid in validStatuses)
+        {
+            if (status.Equals(valid, StringComparison.OrdinalIgnoreCase))
+                return valid;
+        }
+
+        // Default fallback
         return "Paid";
     }
 
